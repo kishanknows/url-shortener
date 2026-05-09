@@ -1,0 +1,8 @@
+CREATE TABLE short_urls (
+id BIGSERIAL PRIMARY KEY,
+url TEXT NOT NULL,
+short_code VARCHAR(20) UNIQUE,
+clicks INT DEFAULT 0,
+created_at TIMESTAMP DEFAULT NOW(),
+updated_at TIMESTAMP DEFAULT NOW()
+);

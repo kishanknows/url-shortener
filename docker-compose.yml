@@ -1,0 +1,56 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    depends_on:
+      - redis
+      - postgres
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8080
+
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_USER=kishan
+      - DB_PASSWORD=kishan
+      - DB_NAME=url_shortner
+      - DB_SSL_MODE=disable
+
+      - REDIS_ADDR=redis:6379
+      - REDIS_PASSWORD=
+      - REDIS_DB=0
+
+      - ENV=production
+    restart: always
+
+  redis:
+    image: redis
+    volumes:
+      - redis-data:/data
+    restart: always
+
+  postgres:
+    image: postgres:15
+    environment:
+      - POSTGRES_USER=kishan
+      - POSTGRES_PASSWORD=kishan
+      - POSTGRES_DB=url_shortner
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: always
+
+  migrate:
+    image: kishanknows/url-shortner:latest
+    entrypoint: ["/bin/sh", "-c"]
+    command: >
+      "
+      until nc -z postgres 5432; do sleep 2; done;
+      migrate -path=/migrations \
+      -database postgres://kishan:kishan@postgres:5432/url_shortner?sslmode=disable \
+      up
+      "
+
+volumes:
+  redis-data:
+  postgres-data:
